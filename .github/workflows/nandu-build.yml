@@ -3,6 +3,9 @@ name: Build Nandu Music APK
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -52,3 +55,10 @@ jobs:
           name: NanduMusic-APK
           path: out/*.apk
           retention-days: 30
+
+      - name: Publish APK to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp out/*.apk NanduMusic.apk
+          gh release upload nandu-v1 NanduMusic.apk --clobber --repo "$GITHUB_REPOSITORY"
