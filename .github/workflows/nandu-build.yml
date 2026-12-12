@@ -1,0 +1,45 @@
+name: Build Nandu Music APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL || true
+
+      - name: Prepare Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: nandu-debug
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build APK
+        run: |
+          ./gradlew :androidApp:assembleDebug --no-daemon --max-workers="$(nproc)" \
+            "-Dorg.gradle.jvmargs=-Xmx7g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+
+      - name: Rename APKs
+        run: |
+          mkdir -p out
+          for f in $(find androidApp/build/outputs/apk -name '*.apk'); do
+            cp "$f" "out/NanduMusic-$(basename "$f")"
+          done
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NanduMusic-APK
+          path: out/*.apk
+          retention-days: 30
