@@ -246,7 +246,8 @@ internal fun AccountMenuContent(
         modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).then(modifier),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        AccountMenuGroup(Modifier.expressiveEntrance(0)) {
+        // Nandu Music: YouTube account sign-in removed; only show account (for logout) if already signed in
+        if (isSignedIn) AccountMenuGroup(Modifier.expressiveEntrance(0)) {
             AccountMenuHero(
                 isSignedIn = isSignedIn,
                 accountName = accountName,
@@ -263,37 +264,6 @@ internal fun AccountMenuContent(
                 initialFocusRequester = initialFocusRequester,
                 focusModifier = focusModifier,
             )
-            val tokenInteraction = remember { MutableInteractionSource() }
-            val tokenPressed by tokenInteraction.collectIsPressedAsState()
-            val tokenShape = segmentedGroupShape(isFirst = false, isLast = true, pressed = tokenPressed)
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .then(focusModifier(tokenShape))
-                        .clip(tokenShape)
-                        .background(colorScheme.surfaceContainer)
-                        .clickable(interactionSource = tokenInteraction, indication = ripple(), role = Role.Button) {
-                            onDismiss(onTokenLogin)
-                        }.padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    MetrolistIcons.Outlined.Token,
-                    contentDescription = null,
-                    tint = colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-                Text(
-                    stringResource(
-                        if (isSignedIn) Res.string.account_login_with_token_hint else Res.string.account_login_with_token,
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colorScheme.onSurfaceVariant,
-                )
-            }
         }
 
         if (showHistory || statisticsVisible) {
