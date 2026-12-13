@@ -211,7 +211,6 @@ import com.metrolist.android.ui.screens.HomeScreen
 import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
-import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
@@ -317,7 +316,6 @@ import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.LocalIsTv
-import com.metrolist.shared.ui.TokenLoginScreen
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
@@ -2711,27 +2709,17 @@ fun getEntryProvider(
             HistoryScreen(onNavigateBack = { navigator.goBack() })
         }
 
+        // Nandu Music: YouTube sign-in disabled; these screens just close.
         entry<Screen.Login>(metadata = navTabMetadata) {
-            LoginScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
-            )
+            LaunchedEffect(Unit) { navigator.goBack() }
         }
 
         entry<Screen.SwitchChannel>(metadata = navTabMetadata) {
-            LoginScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToTokenLogin = { navigator.navigate(Screen.TokenLogin) },
-                isSwitchingChannel = true,
-            )
+            LaunchedEffect(Unit) { navigator.goBack() }
         }
 
         entry<Screen.TokenLogin>(metadata = navTabMetadata) {
-            val miniPlayerInset = LocalMiniPlayerBottomInset.current
-            TokenLoginScreen(
-                onNavigateBack = { navigator.goBack() },
-                bottomContentPadding = miniPlayerInset,
-            )
+            LaunchedEffect(Unit) { navigator.goBack() }
         }
 
         entry<Screen.Album>(metadata = navTabMetadata + detailViewModelMetadata) { album ->
