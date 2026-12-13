@@ -493,7 +493,7 @@ class MetrolistWidgetManager(
 
             MusicWidgetLayout.PLAYER -> {
                 // Prevent extra-tall 2-row cells from creating empty space above the player content.
-                val maxPlayerHeight = maxOf(204f, 110f + 45f * context.resources.configuration.fontScale)
+                val maxPlayerHeight = maxOf(120f, 80f + 40f * context.resources.configuration.fontScale)
                 val verticalDp = ((height - maxPlayerHeight) / 2f).coerceAtLeast(0f)
                 val verticalPx = (verticalDp * density).roundToInt()
                 views.setViewPadding(android.R.id.background, 0, verticalPx, 0, verticalPx)
@@ -561,16 +561,6 @@ class MetrolistWidgetManager(
                 MusicWidgetReceiver.ACTION_LIKE,
                 4,
             )
-            views.setTextViewText(R.id.widget_play_pause_label, context.getString(label))
-            views.setImageViewResource(
-                R.id.widget_play_background,
-                if (playbackRequested) R.drawable.widget_play_pill_selected_bg else R.drawable.widget_play_pill_bg,
-            )
-            if (isLiked) {
-                views.setImageViewBitmap(R.id.widget_like_background, cookie9MaskBitmap())
-            } else {
-                views.setImageViewResource(R.id.widget_like_background, R.drawable.widget_circle_bg)
-            }
             views.setImageViewResource(
                 R.id.widget_like_button,
                 if (isLiked) R.drawable.ic_widget_heart_nav else R.drawable.ic_widget_heart_outline_nav,
@@ -594,7 +584,9 @@ class MetrolistWidgetManager(
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
     ) {
-        views.setWidgetTint(context, R.id.widget_surface_background, schemes, ::widgetSurfaceRole)
+        if (layout != MusicWidgetLayout.PLAYER) {
+            views.setWidgetTint(context, R.id.widget_surface_background, schemes, ::widgetSurfaceRole)
+        }
 
         when (layout) {
             MusicWidgetLayout.CONTROLS -> {
@@ -648,24 +640,8 @@ class MetrolistWidgetManager(
             }
 
             MusicWidgetLayout.PLAYER -> {
-                views.setWidgetTextColor(context, R.id.widget_song_title, schemes) { it.onSurface }
-                views.setWidgetTextColor(context, R.id.widget_artist_name, schemes) { it.onSurfaceVariant }
-                views.setWidgetTint(context, R.id.widget_prev_background, schemes) { it.tertiaryContainer }
-                views.setWidgetTint(context, R.id.widget_next_background, schemes) { it.tertiaryContainer }
-                views.setWidgetTint(context, R.id.widget_prev, schemes) { it.onTertiaryContainer }
-                views.setWidgetTint(context, R.id.widget_next, schemes) { it.onTertiaryContainer }
-                views.setWidgetTint(context, R.id.widget_play_background, schemes) { it.primary }
-                views.setWidgetTint(context, R.id.widget_play_pause, schemes) { it.onPrimary }
-                views.setWidgetTextColor(context, R.id.widget_play_pause_label, schemes) { it.onPrimary }
-                views.setWidgetTint(context, R.id.widget_like_background, schemes) {
-                    if (isLiked) it.tertiary else it.secondaryContainer
-                }
-                views.setWidgetTint(context, R.id.widget_like_button, schemes) {
-                    if (isLiked) it.onTertiary else it.onSecondaryContainer
-                }
-                views.setWidgetProgressTint(context, musicWidgetProgressIds, schemes)
-                views.setWidgetTextColor(context, R.id.widget_time_current, schemes) { it.onSurfaceVariant }
-                views.setWidgetTextColor(context, R.id.widget_time_duration, schemes) { it.onSurfaceVariant }
+                // Nandu compact design uses fixed colors from the layout.
+                views.setInt(R.id.widget_like_button, "setColorFilter", 0xFFE8A3C4.toInt())
             }
         }
     }
@@ -680,7 +656,7 @@ class MetrolistWidgetManager(
         val views = RemoteViews(context.packageName, R.layout.widget_music_player)
         views.setTextViewText(R.id.widget_song_title, title)
         views.setTextViewText(R.id.widget_artist_name, artist)
-        views.setImageViewBitmap(R.id.widget_album_art, getCachedCookie9Art(albumArt) ?: cookie9DefaultIcon)
+        views.setImageViewBitmap(R.id.widget_album_art, nanduRoundedArt(albumArt ?: appIconBitmap()))
         if (duration > 0) {
             views.setViewVisibility(R.id.widget_progress_container, View.VISIBLE)
             views.setWidgetProgress(musicWidgetProgressIds, duration, currentPosition)
@@ -976,6 +952,25 @@ class MetrolistWidgetManager(
                 imageLoader.execute(request).image?.toBitmap()
             }.getOrNull()
         }
+
+    private fun nanduRoundedArt(source: Bitmap): Bitmap {
+        val size = 160
+        val output = createBitmap(size, size)
+        val scale = maxOf(size.toFloat() / source.width, size.toFloat() / source.height)
+        val shader =
+            android.graphics.BitmapShader(source, android.graphics.Shader.TileMode.CLAMP, android.graphics.Shader.TileMode.CLAMP).apply {
+                setLocalMatrix(
+                    android.graphics.Matrix().apply {
+                        setScale(scale, scale)
+                        postTranslate((size - source.width * scale) / 2f, (size - source.height * scale) / 2f)
+                    },
+                )
+            }
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.shader = shader }
+        val radius = size * 0.16f
+        Canvas(output).drawRoundRect(android.graphics.RectF(0f, 0f, size.toFloat(), size.toFloat()), radius, radius, paint)
+        return output
+    }
 
     private fun appIconBitmap(): Bitmap {
         val drawable = context.packageManager.getApplicationIcon(context.packageName)

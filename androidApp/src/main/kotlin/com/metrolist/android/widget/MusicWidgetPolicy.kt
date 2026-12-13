@@ -39,6 +39,8 @@ internal fun musicWidgetSizePolicy(
     height: Int,
     fontScale: Float,
 ): MusicWidgetSizePolicy {
+    // Nandu Music: always use the single compact player design at every size.
+    if (width >= 0) return MusicWidgetSizePolicy(MusicWidgetLayout.PLAYER, showArtwork = true)
     val scale = fontScale.coerceAtLeast(1f)
     val tallHeight = maxOf(155, ceil(115 + 40 * scale).toInt())
     val playerHeight = maxOf(155, ceil(110 + 45 * scale).toInt())
